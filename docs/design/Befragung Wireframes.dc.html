@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@300;400;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0}
+  ::selection{background:#e0875f55}
+</style>
+</helmet>
+
+<div style="width:max-content;min-width:100%;min-height:100vh;box-sizing:border-box;padding:44px 48px 80px;background:#e9e6df;font-family:'Gaegu',cursive;color:#2b2724">
+
+  <!-- ===== HEADER ===== -->
+  <div style="max-width:1180px;margin:0 0 26px">
+    <div style="font-family:'Caveat';font-size:22px;color:#a59a8c">Konzept · Wireframes (low-fi)</div>
+    <h1 style="font-size:42px;font-weight:700;margin:2px 0 8px;letter-spacing:-.5px">Befragungs-App · Behinderung &amp; Teilhabe</h1>
+    <p style="font-size:19px;line-height:1.4;color:#5f584e;max-width:760px;margin:0">
+      Zweistufig: <strong>Screeningfrage → Unterfragen</strong>. Zwei Kapitel
+      (Individuelle Behinderung · Umweltfaktoren), je ein Sunburst-Ergebnis.
+      Optimiert für Smartphone, barrierearm: große Flächen, Vorlesen, hoher Kontrast, einfache Sprache.
+    </p>
+  </div>
+
+  <!-- ===== TAB BAR ===== -->
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px">
+    <button style="{{ tFlow }}" onClick="{{ goFlow }}">① Ablauf</button>
+    <button style="{{ tFrage }}" onClick="{{ goFrage }}">② Frage-Screen</button>
+    <button style="{{ tSkalen }}" onClick="{{ goSkalen }}">③ Antwortskalen</button>
+    <button style="{{ tErg }}" onClick="{{ goErg }}">④ Ergebnis &amp; Fortschritt</button>
+  </div>
+
+  <!-- =========================================================
+       TAB 1 · ABLAUF / STORYBOARD
+  ========================================================== -->
+  <sc-if value="{{ isFlow }}" hint-placeholder-val="{{ true }}">
+  <div>
+    <div style="font-family:'Caveat';font-size:26px;color:#7a736a;margin-bottom:4px">Der Weg durch die Befragung</div>
+    <p style="font-size:17px;color:#5f584e;margin:0 0 22px;max-width:720px">
+      Eine Frage pro Bildschirm. Screeningfragen filtern – nur bei Auffälligkeit werden Unterfragen freigeschaltet. Das spart Zeit und Aufwand.
+    </p>
+
+    <div style="display:flex;gap:26px;align-items:flex-start;flex-wrap:nowrap">
+
+      <!-- 1 Willkommen -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">1 · Willkommen</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column">
+          <div style="flex:1;border:2px dashed #c2bbaf;border-radius:14px;background:repeating-linear-gradient(45deg,#0000000a 0 9px,transparent 9px 18px);display:flex;align-items:center;justify-content:center;text-align:center;color:#9a938a;font-size:14px;padding:8px">Illustration<br>willkommen</div>
+          <div style="height:14px"></div>
+          <div style="font-size:18px;font-weight:700;line-height:1.2">Wir möchten Sie besser verstehen.</div>
+          <div style="font-size:13px;color:#8a847a;margin:6px 0 12px">Dauert ca. 10 Minuten. Pausieren jederzeit möglich.</div>
+          <div style="margin-top:auto;background:#e0875f;border:2.5px solid #2b2724;border-radius:12px;text-align:center;padding:12px;font-size:18px;font-weight:700">Los geht's</div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Klare Sprache, ein großer Start-Button.</div>
+      </div>
+
+      <!-- arrow -->
+      <div style="flex:none;align-self:center;font-size:34px;color:#bcb3a6;margin-top:40px">→</div>
+
+      <!-- 2 Kapitel-Intro -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">2 · Kapitel beginnt</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">
+          <div style="font-family:'Caveat';font-size:18px;color:#9a938a">Kapitel 1 von 2</div>
+          <div style="width:88px;height:88px;border-radius:50%;background:conic-gradient(from -90deg,#cfe9d6 0 120deg,#e9e0cf 120deg 240deg,#e9d4cf 240deg 360deg);display:flex;align-items:center;justify-content:center"><div style="width:50px;height:50px;border-radius:50%;background:#fbfaf7"></div></div>
+          <div style="font-size:21px;font-weight:700;line-height:1.15">Individuelle<br>Behinderung</div>
+          <div style="font-size:13px;color:#8a847a;line-height:1.3">Wie gut gelingen Ihnen Alltags­tätigkeiten?</div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Orientierung: Wo bin ich gerade?</div>
+      </div>
+
+      <div style="flex:none;align-self:center;font-size:34px;color:#bcb3a6;margin-top:40px">→</div>
+
+      <!-- 3 Screeningfrage -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">3 · Screeningfrage</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+            <div style="width:30px;height:30px;border-radius:50%;flex:none;background:conic-gradient(from -90deg,#22c55e 0 24deg,#e2e2e2 24deg 360deg);position:relative"><div style="position:absolute;inset:7px;border-radius:50%;background:#fbfaf7"></div></div>
+            <span style="font-size:12px;color:#8a847a;flex:1">Kapitel 1 · Stehen</span>
+            <span style="font-size:11px;border:1.5px solid #2b2724;border-radius:20px;padding:2px 7px">▶ Vorlesen</span>
+          </div>
+          <div style="height:78px;border:2px dashed #c2bbaf;border-radius:12px;background:repeating-linear-gradient(45deg,#0000000a 0 9px,transparent 9px 18px);display:flex;align-items:center;justify-content:center;color:#9a938a;font-size:13px">stehende Person</div>
+          <div style="font-size:16px;font-weight:700;line-height:1.2;margin:10px 0 12px">Haben Sie Probleme, länger zu stehen?</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+            <div style="border:2px solid #2b2724;border-radius:11px;padding:9px;font-size:15px;display:flex;align-items:center;gap:9px"><span style="width:13px;height:13px;border-radius:50%;background:#ef4444"></span>Ja</div>
+            <div style="border:2px solid #2b2724;border-radius:11px;padding:9px;font-size:15px;display:flex;align-items:center;gap:9px"><span style="width:13px;height:13px;border-radius:50%;background:#22c55e"></span>Nein</div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Mini-Sunburst zeigt Fortschritt.</div>
+      </div>
+
+      <div style="flex:none;align-self:center;font-size:30px;color:#e0875f;margin-top:30px;text-align:center;line-height:1.1">↘<br><span style="font-family:'Caveat';font-size:15px;color:#a8917f">bei „Ja“</span></div>
+
+      <!-- 4 Unterfragen -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">4 · Unterfragen</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column">
+          <div style="background:#f3ead4;border:1.5px solid #d8c794;border-radius:9px;padding:6px 9px;font-size:12px;color:#7a6a3a;margin-bottom:8px">↳ freigeschaltet, weil „Ja“</div>
+          <div style="height:64px;border:2px dashed #c2bbaf;border-radius:12px;background:repeating-linear-gradient(45deg,#0000000a 0 9px,transparent 9px 18px);display:flex;align-items:center;justify-content:center;color:#9a938a;font-size:13px">warten / Schlange</div>
+          <div style="font-size:15px;font-weight:700;line-height:1.2;margin:9px 0 10px">Wie gut können Sie stehen bleiben, z.&nbsp;B. in einer Schlange?</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto">
+            <div style="border:2px solid #2b2724;border-radius:10px;padding:7px;font-size:13px;display:flex;align-items:center;gap:8px;background:#f3ede0"><span style="width:11px;height:11px;border-radius:50%;background:#22c55e"></span>Keine Probleme</div>
+            <div style="border:2px solid #cfc8bc;border-radius:10px;padding:7px;font-size:13px;display:flex;align-items:center;gap:8px;color:#7a736a"><span style="width:11px;height:11px;border-radius:50%;background:#a3c95f"></span>Wenige Probleme</div>
+            <div style="border:2px solid #cfc8bc;border-radius:10px;padding:7px;font-size:13px;display:flex;align-items:center;gap:8px;color:#7a736a"><span style="width:11px;height:11px;border-radius:50%;background:#eab308"></span>Einige …</div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Detail-Tiefe nur wo nötig (ICF).</div>
+      </div>
+
+      <div style="flex:none;align-self:center;font-size:34px;color:#bcb3a6;margin-top:40px">→</div>
+
+      <!-- 5 Kapitel 2 Umwelt -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">5 · Umweltfaktoren</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+            <div style="width:30px;height:30px;border-radius:50%;flex:none;background:conic-gradient(from -90deg,#22c55e 0 200deg,#e2e2e2 200deg 360deg);position:relative"><div style="position:absolute;inset:7px;border-radius:50%;background:#fbfaf7"></div></div>
+            <span style="font-size:12px;color:#8a847a;flex:1">Kapitel 2 · Wohnung</span>
+          </div>
+          <div style="height:62px;border:2px dashed #c2bbaf;border-radius:12px;background:repeating-linear-gradient(45deg,#0000000a 0 9px,transparent 9px 18px);display:flex;align-items:center;justify-content:center;color:#9a938a;font-size:13px">Wohnung / Räume</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.2;margin:9px 0 8px">Hilft oder hindert Ihre Wohnung Sie im Alltag?</div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-top:auto">
+            <div style="border:2px solid #cfc8bc;border-radius:9px;padding:5px 7px;font-size:12px;display:flex;align-items:center;gap:7px;color:#7a736a"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e"></span>hilft mir sehr</div>
+            <div style="border:2px solid #cfc8bc;border-radius:9px;padding:5px 7px;font-size:12px;display:flex;align-items:center;gap:7px;color:#7a736a"><span style="width:10px;height:10px;border-radius:50%;background:#cbb8a0"></span>weder noch</div>
+            <div style="border:2px solid #cfc8bc;border-radius:9px;padding:5px 7px;font-size:12px;display:flex;align-items:center;gap:7px;color:#7a736a"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444"></span>hindert mich sehr</div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Hier 9-stufig: hilft ↔ hindert.</div>
+      </div>
+
+      <div style="flex:none;align-self:center;font-size:34px;color:#bcb3a6;margin-top:40px">→</div>
+
+      <!-- 6 Ergebnis -->
+      <div style="flex:none;width:206px">
+        <div style="font-family:'Caveat';font-size:20px;color:#7a736a;margin-bottom:7px">6 · Ergebnis</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:14px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 9px 22px rgba(0,0,0,.1);height:330px;display:flex;flex-direction:column;align-items:center;text-align:center">
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Ihr Überblick</div>
+          <div style="font-size:12px;color:#8a847a;margin-bottom:12px">Zwei Diagramme – ein Bild von Ihnen.</div>
+          <div style="position:relative;width:118px;height:118px;flex:none">
+            <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 40deg,#fff 40deg 42deg,#eab308 42deg 92deg,#fff 92deg 94deg,#ef4444 94deg 150deg,#fff 150deg 152deg,#84cc16 152deg 210deg,#fff 210deg 212deg,#22c55e 212deg 280deg,#fff 280deg 282deg,#eab308 282deg 360deg)"></div>
+            <div style="position:absolute;inset:16px;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 120deg,#fff 120deg 123deg,#eab308 123deg 240deg,#fff 240deg 243deg,#ef4444 243deg 360deg)"></div>
+            <div style="position:absolute;inset:38px;border-radius:50%;background:#fbfaf7;border:2px solid #e3ded5"></div>
+          </div>
+          <div style="font-size:13px;color:#8a847a;margin-top:14px;line-height:1.3">Teilen mit Ärzt:in oder Beratung möglich.</div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:8px">Verständlich, nicht wertend.</div>
+      </div>
+
+    </div>
+
+    <!-- screening logic note -->
+    <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;max-width:1000px">
+      <div style="flex:1;min-width:280px;background:#f5ecc8;border:2px solid #d8c794;border-radius:5px;padding:16px 18px;transform:rotate(-.6deg);box-shadow:0 5px 14px rgba(0,0,0,.08)">
+        <div style="font-weight:700;font-size:18px;margin-bottom:6px">🔎 Screening-Logik</div>
+        <div style="font-size:16px;line-height:1.45;color:#5c5430">Antwort „Keine Probleme / Nein“ → nächstes Thema. Erst bei einer auffälligen Antwort öffnen sich die detaillierten ICF-Unterfragen. So bleibt die Befragung kurz und kraftsparend.</div>
+      </div>
+      <div style="flex:1;min-width:280px;background:#dfeadd;border:2px solid #a9c6a4;border-radius:5px;padding:16px 18px;transform:rotate(.5deg);box-shadow:0 5px 14px rgba(0,0,0,.08)">
+        <div style="font-weight:700;font-size:18px;margin-bottom:6px">♿ Barrierearm – immer dabei</div>
+        <div style="font-size:16px;line-height:1.45;color:#3f5a3c">Große Tap-Flächen (≥ 56 px) · Vorlesen-Button auf jedem Screen · hoher Kontrast · große Schrift · einfache Sätze · eine Frage pro Bildschirm · jederzeit zurück &amp; pausieren.</div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- =========================================================
+       TAB 2 · FRAGE-SCREEN LAYOUT (3 Varianten)
+  ========================================================== -->
+  <sc-if value="{{ isFrage }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <div style="font-family:'Caveat';font-size:26px;color:#7a736a;margin-bottom:4px">Wie ist der Frage-Screen aufgebaut?</div>
+    <p style="font-size:17px;color:#5f584e;margin:0 0 24px;max-width:760px">
+      Gleicher Inhalt (ICF d415 „In einer Körperposition verbleiben“), drei Anordnungen. Die Illustration bekommt überall viel Platz.
+    </p>
+
+    <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:nowrap">
+
+      <!-- Variant A: Illustration oben, fester Footer-Button-Bereich -->
+      <div style="flex:none;width:320px">
+        <div style="font-family:'Caveat';font-size:21px;color:#2b2724;margin-bottom:3px">Variante A — „Bild oben, Antworten unten“</div>
+        <div style="font-size:14px;color:#8a847a;margin-bottom:12px">Klassisch, ruhig. Bild + Frage zuerst, Antworten greifbar unten.</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:30px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.1),0 12px 30px rgba(0,0,0,.12)">
+          <!-- status -->
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+            <div style="width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(from -90deg,#22c55e 0 90deg,#eab308 90deg 130deg,#e2e2e2 130deg 360deg);position:relative"><div style="position:absolute;inset:9px;border-radius:50%;background:#fbfaf7;display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;border-radius:50%;background:conic-gradient(from -90deg,#e0875f 0 130deg,#d9d4cb 130deg 360deg)"></div></div></div>
+            <span style="font-size:14px;color:#8a847a;flex:1">Kapitel 1 · Stehen</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;border:2px solid #2b2724;border-radius:22px;padding:5px 12px;font-size:15px;font-weight:700">▶ Vorlesen</span>
+          </div>
+          <!-- illustration big -->
+          <div style="height:188px;border:2px dashed #c2bbaf;border-radius:18px;background:repeating-linear-gradient(45deg,#0000000a 0 10px,transparent 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9a938a">
+            <span style="font-family:monospace;font-size:13px">Strichzeichnung</span>
+            <span style="font-size:18px">Person wartet in Schlange</span>
+          </div>
+          <div style="font-size:14px;color:#9a938a;margin:14px 0 2px">Unterfrage zu „Stehen“</div>
+          <div style="font-size:23px;font-weight:700;line-height:1.25;text-wrap:pretty">Wie gut können Sie stehen bleiben, wenn Sie zum Beispiel in einer Schlange warten?</div>
+          <div style="display:flex;flex-direction:column;gap:11px;margin-top:18px">
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:3px solid #2b2724;border-radius:15px;padding:10px 16px;background:#f3ede0"><span style="width:18px;height:18px;border-radius:50%;background:#22c55e;flex:none"></span><span style="font-size:19px;font-weight:700">Keine Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px"><span style="width:18px;height:18px;border-radius:50%;background:#a3c95f;flex:none"></span><span style="font-size:19px">Wenige Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px"><span style="width:18px;height:18px;border-radius:50%;background:#eab308;flex:none"></span><span style="font-size:19px">Einige Probleme</span></div>
+            <div style="text-align:center;color:#9a938a;font-size:14px;padding:2px">… 2 weitere ↓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variant B: Illustration fix oben (sticky), scroll nur Antworten -->
+      <div style="flex:none;width:320px">
+        <div style="font-family:'Caveat';font-size:21px;color:#2b2724;margin-bottom:3px">Variante B — „Bild bleibt sichtbar“</div>
+        <div style="font-size:14px;color:#8a847a;margin-bottom:12px">Bild + Frage oben fixiert, nur die Antworten scrollen. Gut bei vielen Stufen.</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:30px;padding:0;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.1),0 12px 30px rgba(0,0,0,.12)">
+          <!-- fixed top zone -->
+          <div style="background:#f4efe6;border-bottom:2px dashed #d6cdbd;padding:18px 18px 16px">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+              <div style="width:38px;height:38px;border-radius:50%;flex:none;background:conic-gradient(from -90deg,#22c55e 0 90deg,#eab308 90deg 130deg,#e2e2e2 130deg 360deg);position:relative"><div style="position:absolute;inset:9px;border-radius:50%;background:#f4efe6"></div></div>
+              <span style="font-size:14px;color:#8a847a;flex:1">Kapitel 1 · Stehen</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;border:2px solid #2b2724;border-radius:22px;padding:5px 12px;font-size:15px;font-weight:700;background:#fbfaf7">▶ Vorlesen</span>
+            </div>
+            <div style="height:130px;border:2px dashed #c2bbaf;border-radius:16px;background:repeating-linear-gradient(45deg,#0000000a 0 10px,transparent 10px 20px);display:flex;align-items:center;justify-content:center;color:#9a938a;font-size:16px">Person wartet in Schlange</div>
+            <div style="font-size:21px;font-weight:700;line-height:1.25;margin-top:12px;text-wrap:pretty">Wie gut können Sie stehen bleiben?</div>
+          </div>
+          <!-- scroll zone -->
+          <div style="padding:16px 18px 20px">
+            <div style="font-size:13px;color:#9a938a;margin-bottom:10px;display:flex;align-items:center;gap:6px"><span>↕</span> Antworten scrollen</div>
+            <div style="display:flex;flex-direction:column;gap:11px">
+              <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px"><span style="width:18px;height:18px;border-radius:50%;background:#22c55e;flex:none"></span><span style="font-size:19px">Keine Probleme</span></div>
+              <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:3px solid #2b2724;border-radius:15px;padding:10px 16px;background:#f3ede0"><span style="width:18px;height:18px;border-radius:50%;background:#a3c95f;flex:none"></span><span style="font-size:19px;font-weight:700">Wenige Probleme</span></div>
+              <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px"><span style="width:18px;height:18px;border-radius:50%;background:#eab308;flex:none"></span><span style="font-size:19px">Einige Probleme</span></div>
+              <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px"><span style="width:18px;height:18px;border-radius:50%;background:#e08a3a;flex:none"></span><span style="font-size:19px">Starke Probleme</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variant C: Karte mit Schritt-Indikator, Bild als Hero -->
+      <div style="flex:none;width:320px">
+        <div style="font-family:'Caveat';font-size:21px;color:#2b2724;margin-bottom:3px">Variante C — „Eine Karte, ein Schritt“</div>
+        <div style="font-size:14px;color:#8a847a;margin-bottom:12px">Karten-Optik mit Schritt-Punkten. Wirkt freundlich, wie durchblättern.</div>
+        <div style="background:#efe9dd;border:2.5px solid #2b2724;border-radius:30px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.1),0 12px 30px rgba(0,0,0,.12)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <span style="display:inline-flex;align-items:center;gap:5px;border:2px solid #2b2724;border-radius:22px;padding:5px 12px;font-size:15px;font-weight:700;background:#fbfaf7">▶ Vorlesen</span>
+            <div style="display:flex;gap:5px;align-items:center"><span style="width:9px;height:9px;border-radius:50%;background:#2b2724"></span><span style="width:9px;height:9px;border-radius:50%;background:#e0875f"></span><span style="width:9px;height:9px;border-radius:50%;background:#cfc8bc"></span><span style="width:9px;height:9px;border-radius:50%;background:#cfc8bc"></span></div>
+          </div>
+          <!-- card -->
+          <div style="background:#fbfaf7;border:2px solid #2b2724;border-radius:22px;padding:16px;box-shadow:0 3px 0 rgba(0,0,0,.08)">
+            <div style="height:172px;border:2px dashed #c2bbaf;border-radius:16px;background:repeating-linear-gradient(45deg,#0000000a 0 10px,transparent 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#9a938a">
+              <span style="font-family:monospace;font-size:13px">Strichzeichnung</span>
+              <span style="font-size:17px">in Schlange warten</span>
+            </div>
+            <div style="font-size:22px;font-weight:700;line-height:1.25;margin-top:14px;text-wrap:pretty">Wie gut können Sie stehen bleiben?</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+              <div style="display:flex;align-items:center;gap:13px;min-height:56px;border:3px solid #2b2724;border-radius:15px;padding:10px 16px;background:#e7f3e3"><span style="width:18px;height:18px;border-radius:50%;background:#22c55e;flex:none"></span><span style="font-size:19px;font-weight:700">Keine Probleme</span></div>
+              <div style="display:flex;align-items:center;gap:13px;min-height:56px;border:2px solid #2b2724;border-radius:15px;padding:10px 16px;background:#fbfaf7"><span style="width:18px;height:18px;border-radius:50%;background:#a3c95f;flex:none"></span><span style="font-size:19px">Wenige Probleme</span></div>
+            </div>
+            <div style="text-align:center;color:#9a938a;font-size:14px;margin-top:10px">… weitere Antworten ↓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- annotation -->
+      <div style="flex:none;width:248px;background:#f5ecc8;border:2px solid #d8c794;border-radius:5px;padding:16px 18px;transform:rotate(.8deg);box-shadow:0 5px 14px rgba(0,0,0,.08)">
+        <div style="font-weight:700;font-size:18px;margin-bottom:8px">Worauf achten?</div>
+        <div style="font-size:16px;line-height:1.5;color:#5c5430">
+          • Illustration nimmt ~⅓ Höhe ein.<br><br>
+          • Frage groß (≥ 22 px), kurz, in einfacher Sprache.<br><br>
+          • Standard-Antwort vorbelegt (defaultIdx) — hier dick umrandet.<br><br>
+          • Vorlesen &amp; Fortschritt immer oben erreichbar.<br><br>
+          <strong>Empfehlung:</strong> Variante A für 5 Stufen, Variante B für die 9-stufige Umwelt-Skala.
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- =========================================================
+       TAB 3 · ANTWORTSKALEN
+  ========================================================== -->
+  <sc-if value="{{ isSkalen }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <div style="font-family:'Caveat';font-size:26px;color:#7a736a;margin-bottom:4px">Antwortskalen — der Kern</div>
+    <p style="font-size:17px;color:#5f584e;margin:0 0 26px;max-width:780px">
+      Zwei Skalentypen: <strong>5-stufig</strong> (Körper &amp; Aktivität, keine → sehr starke Probleme) und <strong>9-stufig bipolar</strong> (Umwelt, behindert ↔ unterstützt). Farbverlauf semantisch, große gestapelte Buttons.
+    </p>
+
+    <!-- 5-STUFIG -->
+    <div style="font-family:'Caveat';font-size:22px;color:#2b2724;margin-bottom:14px">A · Fünfstufig — „Keine bis sehr starke Probleme“</div>
+    <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:nowrap;margin-bottom:50px">
+
+      <!-- 5A buttons + dot -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">A1 · Buttons mit Farbpunkt <span style="color:#3f7a3c;font-weight:700">(empfohlen)</span></div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:18px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:3px solid #2b2724;border-radius:15px;padding:10px 15px;background:#f3ede0"><span style="width:18px;height:18px;border-radius:50%;background:#22c55e;flex:none"></span><span style="font-size:18px;font-weight:700">Keine Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 15px"><span style="width:18px;height:18px;border-radius:50%;background:#a3c95f;flex:none"></span><span style="font-size:18px">Wenige Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 15px"><span style="width:18px;height:18px;border-radius:50%;background:#eab308;flex:none"></span><span style="font-size:18px">Einige Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 15px"><span style="width:18px;height:18px;border-radius:50%;background:#e08a3a;flex:none"></span><span style="font-size:18px">Starke Probleme</span></div>
+            <div style="display:flex;align-items:center;gap:13px;min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:10px 15px"><span style="width:18px;height:18px;border-radius:50%;background:#ef4444;flex:none"></span><span style="font-size:18px;line-height:1.15">Sehr stark / gar nicht möglich</span></div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Text trägt die Bedeutung, Farbe nur Verstärkung → auch ohne Farbsehen lesbar.</div>
+      </div>
+
+      <!-- 5B full tint -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">A2 · Voll eingefärbte Flächen</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:18px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="display:flex;flex-direction:column;gap:11px">
+            <div style="min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#d7f0d2;font-size:18px;font-weight:700">Keine Probleme</div>
+            <div style="min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#e6f0c8;font-size:18px">Wenige Probleme</div>
+            <div style="min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#faedbf;font-size:18px">Einige Probleme</div>
+            <div style="min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#f6d7b0;font-size:18px">Starke Probleme</div>
+            <div style="min-height:58px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#f4c4bd;font-size:18px;line-height:1.15">Sehr stark / gar nicht möglich</div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Stärkeres Signal, aber Kontrast des Texts genau prüfen.</div>
+      </div>
+
+      <!-- 5C horizontal -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">A3 · Kompakte Skala (Vergleich)</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:18px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:#8a847a;margin-bottom:8px"><span>keine</span><span>sehr stark</span></div>
+          <div style="display:flex;gap:6px">
+            <div style="flex:1;height:64px;border-radius:11px;background:#22c55e;border:3px solid #2b2724"></div>
+            <div style="flex:1;height:64px;border-radius:11px;background:#a3c95f;border:2px solid #2b2724"></div>
+            <div style="flex:1;height:64px;border-radius:11px;background:#eab308;border:2px solid #2b2724"></div>
+            <div style="flex:1;height:64px;border-radius:11px;background:#e08a3a;border:2px solid #2b2724"></div>
+            <div style="flex:1;height:64px;border-radius:11px;background:#ef4444;border:2px solid #2b2724"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#9a938a;margin-top:6px"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+          <div style="margin-top:14px;background:#f3ede0;border:2px solid #cfc8bc;border-radius:11px;padding:10px;font-size:15px;text-align:center;font-weight:700">Auswahl: „Keine Probleme“</div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Platzsparend, aber kleinere Ziele — eher <em>nicht</em> für Motorik/ältere Nutzer.</div>
+      </div>
+    </div>
+
+    <!-- 9-STUFIG -->
+    <div style="font-family:'Caveat';font-size:22px;color:#2b2724;margin-bottom:6px">B · Neunstufig bipolar — Umweltfaktoren „behindert ↔ unterstützt“</div>
+    <p style="font-size:15px;color:#7a736a;margin:0 0 16px;max-width:740px">9 Stufen sind viel. Ziel: Richtung (hilft/hindert) und Stärke leicht erfassbar machen — ohne 9 Buttons am Stück.</p>
+    <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:nowrap">
+
+      <!-- 9A grouped stacked -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">B1 · Gruppiert gestapelt</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="font-size:13px;font-weight:700;color:#2f7a2c;margin:2px 0 7px">↑ Es unterstützt mich</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px;background:#dff3da"><span style="width:15px;height:15px;border-radius:50%;background:#16a34a;flex:none"></span>sehr stark positiv</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#4fb85a;flex:none"></span>substantiell</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#86c66a;flex:none"></span>mäßig</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#b6cf76;flex:none"></span>ein wenig</div>
+          </div>
+          <div style="border:3px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px;background:#f3ede0;margin-bottom:12px"><span style="width:15px;height:15px;border-radius:50%;background:#cbb8a0;flex:none"></span>weder noch (neutral)</div>
+          <div style="font-size:13px;font-weight:700;color:#b03a2e;margin:0 0 7px">↓ Es behindert mich</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#eab308;flex:none"></span>leicht</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#e08a3a;flex:none"></span>mäßig</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#e26b4e;flex:none"></span>stark</div>
+            <div style="border:2px solid #2b2724;border-radius:12px;padding:9px 13px;font-size:16px;display:flex;align-items:center;gap:10px"><span style="width:15px;height:15px;border-radius:50%;background:#ef4444;flex:none"></span>vollständig</div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Alles sichtbar, klar gruppiert — aber langes Scrollen.</div>
+      </div>
+
+      <!-- 9B two-step -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">B2 · Zwei Schritte <span style="color:#3f7a3c;font-weight:700">(empfohlen)</span></div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="font-size:13px;color:#8a847a;margin-bottom:8px">Schritt 1 — Richtung</div>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">
+            <div style="border:3px solid #2b2724;border-radius:14px;padding:13px 15px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:11px;background:#dff3da"><span style="width:16px;height:16px;border-radius:50%;background:#16a34a;flex:none"></span>Es unterstützt mich</div>
+            <div style="border:2px solid #2b2724;border-radius:14px;padding:13px 15px;font-size:17px;display:flex;align-items:center;gap:11px"><span style="width:16px;height:16px;border-radius:50%;background:#cbb8a0;flex:none"></span>Weder noch</div>
+            <div style="border:2px solid #2b2724;border-radius:14px;padding:13px 15px;font-size:17px;display:flex;align-items:center;gap:11px"><span style="width:16px;height:16px;border-radius:50%;background:#ef4444;flex:none"></span>Es behindert mich</div>
+          </div>
+          <div style="border-top:2px dashed #d6cdbd;padding-top:14px">
+            <div style="font-size:13px;color:#8a847a;margin-bottom:8px">Schritt 2 — Wie stark? <span style="color:#2f7a2c">(unterstützt)</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="border:2px solid #2b2724;border-radius:12px;padding:10px 14px;font-size:16px">ein wenig</div>
+              <div style="border:2px solid #2b2724;border-radius:12px;padding:10px 14px;font-size:16px">mäßig</div>
+              <div style="border:2px solid #2b2724;border-radius:12px;padding:10px 14px;font-size:16px">substantiell</div>
+              <div style="border:2px solid #2b2724;border-radius:12px;padding:10px 14px;font-size:16px">sehr stark</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Nie mehr als 4 Optionen gleichzeitig — am leichtesten zu erfassen.</div>
+      </div>
+
+      <!-- 9C bipolar slider/thermometer -->
+      <div style="flex:none;width:300px">
+        <div style="font-size:15px;color:#8a847a;margin-bottom:10px">B3 · Bipolare Skala mit Ankern</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:24px;padding:18px;box-shadow:0 5px 0 rgba(0,0,0,.1),0 11px 26px rgba(0,0,0,.1)">
+          <div style="font-size:15px;font-weight:700;color:#16a34a;text-align:center;margin-bottom:10px">unterstützt mich maximal</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#16a34a"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#4fb85a"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#86c66a"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#b6cf76"></div>
+            <div style="height:40px;border:3px solid #2b2724;border-radius:9px;background:#cbb8a0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">● neutral</div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#eab308"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#e08a3a"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#e26b4e"></div>
+            <div style="height:34px;border:2px solid #2b2724;border-radius:9px;background:#ef4444"></div>
+          </div>
+          <div style="font-size:15px;font-weight:700;color:#b03a2e;text-align:center;margin-top:10px">behindert mich maximal</div>
+        </div>
+        <div style="font-family:'Caveat';font-size:16px;color:#8a847a;margin-top:9px">Eine Ansicht, gutes Gesamtbild — Tippziele kleiner, Anker müssen vorgelesen werden.</div>
+      </div>
+
+      <!-- annotation -->
+      <div style="flex:none;width:240px;background:#f5ecc8;border:2px solid #d8c794;border-radius:5px;padding:16px 18px;transform:rotate(-.7deg);box-shadow:0 5px 14px rgba(0,0,0,.08)">
+        <div style="font-weight:700;font-size:18px;margin-bottom:8px">Regeln für die Farben</div>
+        <div style="font-size:16px;line-height:1.5;color:#5c5430">
+          • Severity-Verlauf grün→gelb→rot wie im Sunburst (gleiche Sprache).<br><br>
+          • Umwelt ist <strong>bipolar</strong>: grün = hilft, grau = neutral, rot = hindert.<br><br>
+          • Farbe nie allein — immer mit Text &amp; Reihenfolge.<br><br>
+          • Vorbelegung (defaultIdx) sichtbar markiert.
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- =========================================================
+       TAB 4 · ERGEBNIS & FORTSCHRITT
+  ========================================================== -->
+  <sc-if value="{{ isErg }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <div style="font-family:'Caveat';font-size:26px;color:#7a736a;margin-bottom:4px">Ergebnis &amp; Fortschritt</div>
+    <p style="font-size:17px;color:#5f584e;margin:0 0 26px;max-width:780px">
+      Je Kapitel ein Sunburst (vorhandene Komponente <em>IcfxSunburstV2</em>). Daneben die immer sichtbare, vorlesbare Fragenliste — barrierearm statt Hover. Der Fortschritt erscheint laufend als Mini-Sunburst (<em>SunburstMini</em>).
+    </p>
+
+    <div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:nowrap">
+
+      <!-- Result phone -->
+      <div style="flex:none;width:340px">
+        <div style="font-family:'Caveat';font-size:21px;color:#2b2724;margin-bottom:12px">Ergebnis-Screen (Smartphone)</div>
+        <div style="background:#fbfaf7;border:2.5px solid #2b2724;border-radius:30px;padding:20px;box-shadow:0 6px 0 rgba(0,0,0,.1),0 12px 30px rgba(0,0,0,.12)">
+          <div style="text-align:center;font-size:24px;font-weight:700;margin-bottom:2px">Ihr Überblick</div>
+          <div style="text-align:center;font-size:14px;color:#8a847a;margin-bottom:6px">Tippen Sie ein Feld an, um Details zu hören.</div>
+          <!-- section toggle -->
+          <div style="display:flex;gap:8px;justify-content:center;margin:12px 0 18px">
+            <span style="border:2.5px solid #2b2724;border-radius:22px;padding:6px 14px;font-size:14px;font-weight:700;background:#e0875f">Individuell</span>
+            <span style="border:2px solid #cfc8bc;border-radius:22px;padding:6px 14px;font-size:14px;color:#8a847a">Umwelt</span>
+          </div>
+          <!-- big sunburst -->
+          <div style="display:flex;justify-content:center">
+            <div style="position:relative;width:240px;height:240px;flex:none">
+              <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 33deg,#fff 33deg 35deg,#eab308 35deg 68deg,#fff 68deg 70deg,#ef4444 70deg 104deg,#fff 104deg 106deg,#84cc16 106deg 140deg,#fff 140deg 142deg,#22c55e 142deg 176deg,#fff 176deg 178deg,#eab308 178deg 212deg,#fff 212deg 214deg,#e2e2e2 214deg 250deg,#fff 250deg 252deg,#ef4444 252deg 288deg,#fff 288deg 290deg,#f59e0b 290deg 324deg,#fff 324deg 326deg,#22c55e 326deg 360deg);box-shadow:0 4px 16px rgba(0,0,0,.12)"></div>
+              <div style="position:absolute;inset:30px;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 70deg,#fff 70deg 73deg,#eab308 73deg 150deg,#fff 150deg 153deg,#ef4444 153deg 230deg,#fff 230deg 233deg,#84cc16 233deg 300deg,#fff 300deg 303deg,#e2e2e2 303deg 360deg)"></div>
+              <div style="position:absolute;inset:62px;border-radius:50%;background:conic-gradient(from -90deg,#3fae57 0 120deg,#fff 120deg 124deg,#eab308 124deg 240deg,#fff 240deg 244deg,#e0703a 244deg 360deg)"></div>
+              <div style="position:absolute;inset:92px;border-radius:50%;background:#fbfaf7;border:2px solid #e3ded5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px">
+                <span style="font-size:15px;font-weight:700;line-height:1.1">Individuelle<br>Behinderung</span>
+                <span style="font-size:13px;color:#9a948a;margin-top:3px">4 Ebenen</span>
+              </div>
+            </div>
+          </div>
+          <!-- accessible list -->
+          <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13px;color:#8a847a">Alle Bereiche — auch ohne Diagramm bedienbar:</div>
+            <div style="display:flex;align-items:center;gap:10px;border:2px solid #2b2724;border-radius:12px;padding:9px 13px"><span style="width:14px;height:14px;border-radius:50%;background:#22c55e;flex:none"></span><span style="font-size:16px;flex:1">Stehen</span><span style="font-size:13px;color:#8a847a">keine</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:2px solid #2b2724;border-radius:12px;padding:9px 13px"><span style="width:14px;height:14px;border-radius:50%;background:#e08a3a;flex:none"></span><span style="font-size:16px;flex:1">Haushalt</span><span style="font-size:13px;color:#8a847a">stark</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:2px solid #2b2724;border-radius:12px;padding:9px 13px"><span style="width:14px;height:14px;border-radius:50%;background:#eab308;flex:none"></span><span style="font-size:16px;flex:1">Mobilität</span><span style="font-size:13px;color:#8a847a">einige</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two charts explanation + mini -->
+      <div style="flex:none;width:300px;display:flex;flex-direction:column;gap:22px">
+        <div style="font-family:'Caveat';font-size:21px;color:#2b2724">Zwei Kapitel = zwei Sunbursts</div>
+        <div style="display:flex;gap:18px;align-items:center">
+          <div style="position:relative;width:120px;height:120px;flex:none">
+            <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 60deg,#fff 60deg 63deg,#eab308 63deg 130deg,#fff 130deg 133deg,#ef4444 133deg 200deg,#fff 200deg 203deg,#84cc16 203deg 280deg,#fff 280deg 283deg,#eab308 283deg 360deg)"></div>
+            <div style="position:absolute;inset:18px;border-radius:50%;background:conic-gradient(from -90deg,#22c55e 0 120deg,#fff 120deg 124deg,#e08a3a 124deg 250deg,#fff 250deg 254deg,#ef4444 254deg 360deg)"></div>
+            <div style="position:absolute;inset:40px;border-radius:50%;background:#fbfaf7;border:2px solid #e3ded5;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;line-height:1.05;padding:4px">Indivi-<br>duell</div>
+          </div>
+          <div style="position:relative;width:120px;height:120px;flex:none">
+            <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#16a34a 0 70deg,#fff 70deg 73deg,#cbb8a0 73deg 150deg,#fff 150deg 153deg,#ef4444 153deg 230deg,#fff 230deg 233deg,#86c66a 233deg 300deg,#fff 300deg 303deg,#e08a3a 303deg 360deg)"></div>
+            <div style="position:absolute;inset:18px;border-radius:50%;background:conic-gradient(from -90deg,#16a34a 0 110deg,#fff 110deg 114deg,#cbb8a0 114deg 200deg,#fff 200deg 204deg,#ef4444 204deg 360deg)"></div>
+            <div style="position:absolute;inset:40px;border-radius:50%;background:#fbfaf7;border:2px solid #e3ded5;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;font-weight:700;line-height:1.05;padding:4px">Umwelt</div>
+          </div>
+        </div>
+        <div style="font-size:15px;color:#5f584e;line-height:1.45">Gleiche Mechanik, andere Farbsemantik: Umwelt-Sunburst zeigt zusätzlich Unterstützung (grün) vs. Behinderung (rot) um den neutralen Punkt.</div>
+
+        <div style="border-top:2px dashed #cfc6b6;padding-top:18px">
+          <div style="font-family:'Caveat';font-size:21px;color:#2b2724;margin-bottom:12px">Fortschritt = Mini-Sunburst</div>
+          <div style="display:flex;align-items:center;gap:16px">
+            <div style="width:54px;height:54px;border-radius:50%;flex:none;background:conic-gradient(from -90deg,#22c55e 0 60deg,#eab308 60deg 95deg,#ef4444 95deg 120deg,#e2e2e2 120deg 360deg);position:relative"><div style="position:absolute;inset:13px;border-radius:50%;background:#fbfaf7;display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;border-radius:50%;background:conic-gradient(from -90deg,#e0875f 0 120deg,#d9d4cb 120deg 360deg)"></div></div></div>
+            <div style="font-size:15px;color:#5f584e;line-height:1.4">Außenringe füllen sich Frage für Frage; der innere Bogen zeigt den Gesamtfortschritt. Steht oben auf jedem Screen.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- annotation -->
+      <div style="flex:none;width:248px;background:#dfeadd;border:2px solid #a9c6a4;border-radius:5px;padding:16px 18px;transform:rotate(.7deg);box-shadow:0 5px 14px rgba(0,0,0,.08)">
+        <div style="font-weight:700;font-size:18px;margin-bottom:8px">Barrierearm am Ergebnis</div>
+        <div style="font-size:16px;line-height:1.5;color:#3f5a3c">
+          • Sunburst hat ein <strong>Text-Pendant</strong>: die Liste rechts/darunter ist voll bedienbar &amp; vorlesbar.<br><br>
+          • Jeder Bereich nennt Farbe <em>und</em> Wort.<br><br>
+          • „Vorlesen“ liest die Zusammenfassung vor.<br><br>
+          • Ergebnis ist beschreibend, nicht wertend.
+        </div>
+      </div>
+
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { tab: 'flow' };
+
+  renderVals() {
+    const t = this.state.tab;
+    const base = "font-family:'Gaegu',cursive;font-size:19px;font-weight:700;cursor:pointer;white-space:nowrap;border:2.5px solid #2b2724;border-radius:14px;padding:9px 20px;background:#fbfaf7;color:#2b2724;box-shadow:0 3px 0 rgba(0,0,0,.15)";
+    const on = "font-family:'Gaegu',cursive;font-size:19px;font-weight:700;cursor:pointer;white-space:nowrap;border:2.5px solid #2b2724;border-radius:14px;padding:9px 20px;background:#e0875f;color:#2b2724;box-shadow:0 1px 0 rgba(0,0,0,.2);transform:translateY(2px)";
+    const s = (n) => (t === n ? on : base);
+    return {
+      isFlow: t === 'flow',
+      isFrage: t === 'frage',
+      isSkalen: t === 'skalen',
+      isErg: t === 'ergebnis',
+      tFlow: s('flow'),
+      tFrage: s('frage'),
+      tSkalen: s('skalen'),
+      tErg: s('ergebnis'),
+      goFlow: () => this.setState({ tab: 'flow' }),
+      goFrage: () => this.setState({ tab: 'frage' }),
+      goSkalen: () => this.setState({ tab: 'skalen' }),
+      goErg: () => this.setState({ tab: 'ergebnis' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

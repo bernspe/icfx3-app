@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0}
+  button{font-family:inherit}
+  ::selection{background:#e0875f55}
+</style>
+</helmet>
+
+<div style="min-height:100vh;box-sizing:border-box;padding:40px 24px 64px;background:#e9e6df;font-family:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;color:#2b2724;display:flex;flex-direction:column;align-items:center">
+
+  <div style="font-family:'Caveat';font-size:22px;color:#a59a8c;margin-bottom:2px">Interaktiver Prototyp · Frage-Flow</div>
+  <h1 style="font-size:30px;font-weight:700;margin:0 0 6px;text-align:center">Tippen Sie eine Antwort an</h1>
+  <p style="font-size:16px;color:#5f584e;margin:0 0 26px;text-align:center;max-width:420px">Auto-Weiter · Screening schaltet Unterfragen frei · Vorlesen funktioniert (Ton an).</p>
+
+  <!-- ===== PHONE ===== -->
+  <div style="width:384px;max-width:100%;background:#fbfaf7;border:3px solid #2b2724;border-radius:42px;padding:18px;box-shadow:0 8px 0 rgba(0,0,0,.1),0 18px 44px rgba(0,0,0,.16)">
+    <div style="width:120px;height:7px;border-radius:6px;background:#e3ded5;margin:2px auto 16px"></div>
+
+    <div style="padding:0 6px 6px">
+
+    <!-- ===== INTRO ===== -->
+    <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;min-height:600px">
+      <div style="width:100%;height:230px;border:2px dashed #c2bbaf;border-radius:20px;background:repeating-linear-gradient(45deg,#0000000a 0 10px,transparent 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#9a938a;margin-bottom:28px">
+        <span style="font-family:monospace;font-size:13px">Strichzeichnung</span>
+        <span style="font-size:19px">freundliches Willkommen</span>
+      </div>
+      <div style="font-size:28px;font-weight:700;line-height:1.2;margin-bottom:12px;text-wrap:pretty">Wir möchten Sie besser verstehen.</div>
+      <div style="font-size:18px;color:#6b655d;line-height:1.45;margin-bottom:6px">Wir fragen, was Ihnen im Alltag leichtfällt und was nicht. Es gibt keine falschen Antworten.</div>
+      <div style="font-size:16px;color:#9a938a;margin-bottom:auto">Pausieren jederzeit möglich.</div>
+      <button onClick="{{ begin }}" style="margin-top:30px;width:100%;min-height:66px;border:3px solid #2b2724;border-radius:18px;background:#e0875f;color:#2b2724;font-size:23px;font-weight:700;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)">Los geht's →</button>
+    </div>
+    </sc-if>
+
+    <!-- ===== QUESTION ===== -->
+    <sc-if value="{{ isQ }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;min-height:600px">
+
+      <!-- status bar -->
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:18px">
+        <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ back }}" style="width:38px;height:38px;flex:none;border:2px solid #2b2724;border-radius:50%;background:#fbfaf7;font-size:22px;font-weight:700;cursor:pointer;line-height:1;padding:0">‹</button>
+        </sc-if>
+        <div style="width:42px;height:42px;border-radius:50%;flex:none;position:relative;background:{{ miniOuter }}">
+          <div style="position:absolute;inset:8px;border-radius:50%;background:#fbfaf7;display:flex;align-items:center;justify-content:center">
+            <div style="width:19px;height:19px;border-radius:50%;background:{{ miniInner }}"></div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;color:#8a847a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ chapterText }}</div>
+          <div style="font-size:13px;color:#b0a99e">{{ progressText }}</div>
+        </div>
+        <button onClick="{{ readAloud }}" style="display:inline-flex;align-items:center;gap:6px;border:2px solid #2b2724;border-radius:22px;padding:7px 13px;font-size:15px;font-weight:700;background:#fbfaf7;cursor:pointer">▶ Vorlesen</button>
+      </div>
+
+      <!-- illustration -->
+      <div style="height:172px;border:2px dashed #c2bbaf;border-radius:18px;background:repeating-linear-gradient(45deg,#0000000a 0 10px,transparent 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#9a938a;margin-bottom:16px">
+        <span style="font-family:monospace;font-size:12px">Strichzeichnung</span>
+        <span style="font-size:18px;text-align:center;padding:0 16px">{{ illo }}</span>
+      </div>
+
+      <!-- question -->
+      <div style="font-size:14px;color:#9a938a;margin-bottom:3px">{{ sublabel }}</div>
+      <div style="font-size:24px;font-weight:700;line-height:1.25;text-wrap:pretty">{{ question }}</div>
+
+      <!-- answers -->
+      <div style="margin-top:22px;display:flex;flex-direction:column;gap:11px">
+
+        <sc-if value="{{ isScreening }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ yesClick }}" style="{{ yesStyle }}"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:#ef4444"></span><span>Ja, das fällt mir schwer</span></button>
+          <button onClick="{{ noClick }}" style="{{ noStyle }}"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:#22c55e"></span><span>Nein, kein Problem</span></button>
+        </sc-if>
+
+        <sc-if value="{{ isSub5 }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ opts5 }}" as="o" hint-placeholder-count="5">
+            <button onClick="{{ o.onClick }}" style="{{ o.style }}"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:{{ o.dot }}"></span><span>{{ o.label }}</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ showDir }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:14px;color:#8a847a;margin-bottom:2px;font-weight:700">Schritt 1 von 2 · In welche Richtung wirkt es?</div>
+          <sc-for list="{{ dirOpts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.onClick }}" style="{{ o.style }}"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:{{ o.dot }}"></span><span>{{ o.label }}</span></button>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ showStrength }}" hint-placeholder-val="{{ false }}">
+          <!-- Antwort-Pfad: gewählte Richtung bleibt sichtbar, antippbar zum Ändern -->
+          <button onClick="{{ backDir }}" style="display:flex;align-items:center;gap:12px;width:100%;border:3px solid #2b2724;border-radius:15px;padding:12px 16px;background:#eef1e8;font-family:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;font-size:19px;font-weight:700;color:#2b2724;cursor:pointer;text-align:left">
+            <span style="width:18px;height:18px;border-radius:50%;flex:none;background:{{ dirColor }}"></span>
+            <span style="flex:1">{{ dirLabel }}</span>
+            <span style="font-size:15px;font-weight:400;color:#6b655d;white-space:nowrap">ändern ✎</span>
+          </button>
+          <!-- zweite Ebene: eingerückt, farbig verbunden -->
+          <div style="margin-top:6px;border-left:4px solid {{ dirColor }};padding:8px 0 4px 18px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:16px;color:#5f584e;font-weight:700">{{ strengthHeading }} <span style="font-weight:400;color:#9a938a;font-size:14px">· Schritt 2 von 2</span></div>
+            <sc-for list="{{ strengthOpts }}" as="o" hint-placeholder-count="4">
+              <button onClick="{{ o.onClick }}" style="{{ o.style }}"><span style="width:18px;height:18px;border-radius:50%;flex:none;background:{{ o.dot }}"></span><span>{{ o.label }}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- dezenter Verzicht: jede Frage darf übersprungen werden -->
+        <sc-if value="{{ canSkip }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ skip }}" style="{{ skipStyle }}">Möchte ich nicht beantworten</button>
+        </sc-if>
+
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== DONE ===== -->
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;min-height:600px">
+      <div style="font-size:26px;font-weight:700;text-align:center;margin-bottom:2px">Ihr Überblick 🎉</div>
+
+      <!-- view toggle Diagramm / Liste -->
+      <div style="display:flex;gap:5px;background:#efe9dd;border:2px solid #2b2724;border-radius:15px;padding:5px;margin:12px 0 16px">
+        <button onClick="{{ viewChart }}" style="{{ chartTabStyle }}">◍ Diagramm</button>
+        <button onClick="{{ viewList }}" style="{{ listTabStyle }}">☰ Liste</button>
+      </div>
+
+      <!-- ===== CHART VIEW (vollflächig, anklickbar) ===== -->
+      <sc-if value="{{ showChart }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px">
+          <button onClick="{{ secIndiv }}" style="{{ secIndivStyle }}">Individuelle Behinderung</button>
+          <button onClick="{{ secEnv }}" style="{{ secEnvStyle }}">Umwelt</button>
+        </div>
+
+        <div style="position:relative;width:300px;height:300px;margin:0 auto">
+          <svg viewBox="-150 -150 300 300" width="300" height="300" style="display:block">
+            <sc-for list="{{ chartArcs }}" as="a" hint-placeholder-count="6">
+              <path d="{{ a.d }}" fill="{{ a.color }}" stroke="#fbfaf7" stroke-width="2.5" onClick="{{ a.onClick }}" style="cursor:pointer"></path>
+            </sc-for>
+            <circle cx="0" cy="0" r="58" fill="#fbfaf7" stroke="#e3ded5" stroke-width="2"></circle>
+          </svg>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:104px;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <sc-if value="{{ detailActive }}" hint-placeholder-val="{{ false }}">
+              <span style="width:15px;height:15px;border-radius:50%;background:{{ centerColor }}"></span>
+            </sc-if>
+            <span style="font-size:16px;font-weight:700;line-height:1.05">{{ centerName }}</span>
+            <span style="font-size:12px;color:#8a847a;line-height:1.12">{{ centerLabel }}</span>
+          </div>
+        </div>
+
+        <sc-if value="{{ detailActive }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:16px;border:2px solid #2b2724;border-radius:15px;padding:14px 16px;background:#fff;display:flex;gap:12px;align-items:flex-start">
+            <span style="width:18px;height:18px;border-radius:50%;flex:none;margin-top:3px;background:{{ centerColor }}"></span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;color:#9a938a">{{ centerSub }}</div>
+              <div style="font-size:19px;font-weight:700;line-height:1.2">{{ centerName }}</div>
+              <div style="font-size:16px;color:#5f584e">Antwort: {{ centerLabel }}</div>
+            </div>
+            <button onClick="{{ readDetail }}" style="flex:none;border:2px solid #2b2724;border-radius:20px;padding:6px 11px;font-size:14px;font-weight:700;background:#fbfaf7;cursor:pointer">▶</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noDetail }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:16px;text-align:center;font-size:15px;color:#9a938a;line-height:1.4">Innen: Themen · außen: Detailfragen.<br>Tippen Sie ein Feld an, um Details zu sehen.</div>
+        </sc-if>
+      </sc-if>
+
+      <!-- ===== LIST VIEW (Hierarchie) ===== -->
+      <sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <sc-for list="{{ listTree }}" as="ch" hint-placeholder-count="2">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#8a847a;letter-spacing:.5px;margin-bottom:9px">{{ ch.name }}</div>
+              <sc-for list="{{ ch.topics }}" as="tp" hint-placeholder-count="3">
+                <div style="margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:10px;border:2px solid #2b2724;border-radius:13px;padding:11px 13px;background:#fff">
+                    <span style="width:15px;height:15px;border-radius:50%;flex:none;background:{{ tp.color }}"></span>
+                    <span style="flex:1;font-size:18px;font-weight:700;min-width:0">{{ tp.topic }}</span>
+                    <span style="font-size:14px;color:#8a847a;white-space:nowrap">{{ tp.screeningLabel }}</span>
+                  </div>
+                  <sc-if value="{{ tp.hasSubs }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin:7px 0 0 19px;border-left:3px solid #ded7c8;padding:3px 0 3px 14px;display:flex;flex-direction:column;gap:7px">
+                      <sc-for list="{{ tp.subs }}" as="su" hint-placeholder-count="2">
+                        <div style="display:flex;align-items:center;gap:10px;border:2px solid #ece6da;border-radius:11px;padding:9px 12px;background:#faf7f1">
+                          <span style="width:12px;height:12px;border-radius:50%;flex:none;background:{{ su.color }}"></span>
+                          <span style="flex:1;font-size:15px;min-width:0">{{ su.name }}</span>
+                          <span style="font-size:13px;color:#8a847a;text-align:right;max-width:118px">{{ su.answer }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <button onClick="{{ reset }}" style="margin-top:26px;width:100%;min-height:60px;border:2.5px solid #2b2724;border-radius:16px;background:#fbfaf7;color:#2b2724;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.12)">Nochmal starten</button>
+    </div>
+    </sc-if>
+
+    </div>
+  </div>
+
+  <div style="font-family:'Caveat';font-size:18px;color:#8a847a;margin-top:18px;text-align:center;max-width:420px">
+    Tipp: Bei „Ja, das fällt mir schwer" öffnen sich die Detailfragen. Bei Umweltfaktoren erscheint die 9-stufige Skala in zwei Schritten.
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'intro', queue: [], idx: 0, answers: {}, selecting: null, dir9: null, resultView: 'chart', resultSection: 'indiv', detailNode: null };
+
+  SCALE5 = [
+    { label: 'Keine Probleme', color: '#22c55e' },
+    { label: 'Wenige Probleme', color: '#a3c95f' },
+    { label: 'Einige Probleme', color: '#eab308' },
+    { label: 'Starke Probleme', color: '#e08a3a' },
+    { label: 'Sehr starke Probleme oder gar nicht möglich', color: '#ef4444' },
+  ];
+  DIR = [
+    { key: 'support', label: 'Es unterstützt mich', color: '#16a34a' },
+    { key: 'neutral', label: 'Weder noch', color: '#cbb8a0' },
+    { key: 'hinder', label: 'Es behindert mich', color: '#ef4444' },
+  ];
+  STR_SUP = [
+    { label: 'ein wenig', color: '#b6cf76' },
+    { label: 'mäßig', color: '#86c66a' },
+    { label: 'substantiell', color: '#4fb85a' },
+    { label: 'sehr stark', color: '#16a34a' },
+  ];
+  STR_HIN = [
+    { label: 'leicht', color: '#eab308' },
+    { label: 'mäßig', color: '#e08a3a' },
+    { label: 'stark', color: '#e26b4e' },
+    { label: 'vollständig', color: '#ef4444' },
+  ];
+
+  TOPICS = [
+    {
+      chapter: 'Individuelle Behinderung', topic: 'Stehen',
+      screening: { id: 's_stehen', illo: 'Person wartet in einer Schlange', question: 'Haben Sie Probleme, eine halbe Stunde oder länger zu stehen?' },
+      subs: [
+        { id: 'd415', heading: 'Stehen bleiben', illo: 'Person steht und wartet', question: 'Wie gut können Sie stehen bleiben, wenn Sie zum Beispiel in einer Schlange warten oder bei der Arbeit länger stehen müssen?' },
+      ],
+    },
+    {
+      chapter: 'Individuelle Behinderung', topic: 'Haushalt',
+      screening: { id: 's_haushalt', illo: 'Wohnung, Haushalt', question: 'Haben Sie Probleme, Ihren Haushalt selbst zu führen?' },
+      subs: [
+        { id: 'd620', heading: 'Einkaufen', illo: 'Einkaufstasche tragen', question: 'Gibt es Schwierigkeiten beim Einkaufen – etwa lange Strecken zu gehen oder schwere Einkäufe zu tragen?' },
+        { id: 'd630', heading: 'Kochen', illo: 'Kochtopf auf dem Herd', question: 'Gibt es Tätigkeiten beim Kochen, die Ihnen schwerfallen – z. B. Schneiden, Rühren oder langes Stehen am Herd?' },
+        { id: 'd640', heading: 'Hausarbeit', illo: 'Staubsauger, Wäsche', question: 'Können Sie Ihren Haushalt selbstständig sauber halten – z. B. staubsaugen, wischen oder Wäsche waschen?' },
+      ],
+    },
+    {
+      chapter: 'Individuelle Behinderung', topic: 'Gehen',
+      screening: { id: 's_gehen', illo: 'Person geht eine Strecke', question: 'Haben Sie Probleme, längere Strecken zu gehen?' },
+      subs: [
+        { id: 'd450', heading: 'Gehen', illo: 'Gehweg, Strecke', question: 'Wie gut können Sie eine längere Strecke am Stück gehen, etwa zum Einkaufen oder zum Bus?' },
+      ],
+    },
+    {
+      chapter: 'Umweltfaktoren', topic: 'Wohnung',
+      screening: { id: 's_wohnung', illo: 'Räume einer Wohnung', question: 'Spielt die Gestaltung Ihrer Wohnung eine Rolle für Ihren Alltag?' },
+      subs9: [
+        { id: 'e155', heading: 'Gestaltung des Zuhauses', illo: 'Grundriss, Räume', question: 'Unterstützt oder behindert die Gestaltung Ihres Zuhauses Sie dabei, alltägliche Dinge selbstständig zu tun?' },
+      ],
+    },
+  ];
+
+  current() { return this.state.queue[this.state.idx]; }
+  chapNum(name) { return name === 'Umweltfaktoren' ? 2 : 1; }
+
+  buildConic(colors) {
+    if (!colors || !colors.length) return 'conic-gradient(#e2e2e2,#e2e2e2)';
+    const seg = 360 / colors.length;
+    const stops = [];
+    for (let i = 0; i < colors.length; i++) {
+      const a = (seg * i).toFixed(1);
+      const b = (seg * (i + 1)).toFixed(1);
+      const g = Math.max(seg * i, seg * (i + 1) - 1.5).toFixed(1);
+      if (colors.length > 1) {
+        stops.push(`${colors[i]} ${a}deg ${g}deg`);
+        stops.push(`#fbfaf7 ${g}deg ${b}deg`);
+      } else {
+        stops.push(`${colors[i]} ${a}deg ${b}deg`);
+      }
+    }
+    return `conic-gradient(from -90deg,${stops.join(',')})`;
+  }
+
+  begin() {
+    const q = this.TOPICS.map((t) => ({
+      id: t.screening.id, kind: 'screening', chapter: t.chapter, topic: t.topic,
+      illo: t.screening.illo, sublabel: 'Screeningfrage · ' + t.topic, question: t.screening.question, _topic: t,
+    }));
+    this.setState({ screen: 'q', queue: q, idx: 0, answers: {}, selecting: null, dir9: null, resultView: 'chart', resultSection: 'indiv', detailNode: null });
+  }
+  reset() { this.setState({ screen: 'intro', queue: [], idx: 0, answers: {}, selecting: null, dir9: null, resultView: 'chart', resultSection: 'indiv', detailNode: null }); }
+
+  viewResult(v) { this.setState({ resultView: v }); }
+  setResultSection(s) { this.setState({ resultSection: s, detailNode: null }); }
+  selectDetail(node) { if (node) this.setState({ detailNode: node }); }
+  readDetail() {
+    const d = this.state.detailNode;
+    if (!d || typeof window === 'undefined' || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(`${d.name}. Antwort: ${d.label}.`);
+    u.lang = 'de-DE'; u.rate = 0.95;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  }
+
+  arcPath(r0, r1, a0, a1) {
+    const T = Math.PI / 180;
+    const pt = (r, a) => [(r * Math.sin(a * T)).toFixed(2), (-r * Math.cos(a * T)).toFixed(2)];
+    if (a1 - a0 >= 359.999) {
+      const [ox0, oy0] = pt(r1, 0), [ox1, oy1] = pt(r1, 180);
+      const [ix0, iy0] = pt(r0, 0), [ix1, iy1] = pt(r0, 180);
+      return `M${ox0},${oy0} A${r1},${r1} 0 1 1 ${ox1},${oy1} A${r1},${r1} 0 1 1 ${ox0},${oy0} Z M${ix0},${iy0} A${r0},${r0} 0 1 0 ${ix1},${iy1} A${r0},${r0} 0 1 0 ${ix0},${iy0} Z`;
+    }
+    const large = a1 - a0 > 180 ? 1 : 0;
+    const [ox0, oy0] = pt(r1, a0), [ox1, oy1] = pt(r1, a1);
+    const [ix1, iy1] = pt(r0, a1), [ix0, iy0] = pt(r0, a0);
+    return `M${ox0},${oy0} A${r1},${r1} 0 ${large} 1 ${ox1},${oy1} L${ix1},${iy1} A${r0},${r0} 0 ${large} 0 ${ix0},${iy0} Z`;
+  }
+
+  buildArcs(chapter) {
+    const A = this.state.answers;
+    const topics = this.TOPICS.filter((t) => t.chapter === chapter && A[t.screening.id]);
+    const arcs = [];
+    const seg = 360 / (topics.length || 1);
+    const G = 1.2; // gap between segments in degrees
+    topics.forEach((t, ti) => {
+      const a0 = ti * seg, a1 = (ti + 1) * seg;
+      const sAns = A[t.screening.id];
+      arcs.push({ key: 'in-' + t.screening.id, d: this.arcPath(60, 102, a0 + G, a1 - G), color: sAns.color, node: { name: t.topic, sub: 'Thema (Screening)', label: sAns.label, color: sAns.color } });
+      const subsDef = t.subs || t.subs9 || [];
+      const subAns = subsDef.map((s) => ({ s, ans: A[s.id] })).filter((x) => x.ans);
+      if (subAns.length) {
+        const ssub = (a1 - a0) / subAns.length;
+        subAns.forEach((x, si) => {
+          const b0 = a0 + si * ssub, b1 = a0 + (si + 1) * ssub;
+          arcs.push({ key: 'out-' + x.s.id, d: this.arcPath(104, 144, b0 + G * 0.6, b1 - G * 0.6), color: x.ans.color, node: { name: x.s.heading, sub: t.topic, label: x.ans.label, color: x.ans.color } });
+        });
+      } else {
+        arcs.push({ key: 'out-e-' + t.screening.id, d: this.arcPath(104, 144, a0 + G, a1 - G), color: '#ece6da', node: null });
+      }
+    });
+    return arcs;
+  }
+
+  advance() {
+    const S = this.state;
+    const next = S.idx + 1;
+    if (next >= S.queue.length) this.setState({ screen: 'done', selecting: null, dir9: null });
+    else this.setState({ idx: next, selecting: null, dir9: null });
+  }
+
+  answerScreening(n, yes) {
+    const A = { ...this.state.answers, [n.id]: { label: yes ? 'Ja' : 'Nein', color: yes ? '#ef4444' : '#22c55e' } };
+    this.setState({ answers: A, selecting: { id: n.id, val: yes ? 'ja' : 'nein' } });
+    setTimeout(() => {
+      const S = this.state;
+      let q = [...S.queue];
+      if (yes) {
+        const t = n._topic;
+        let subs;
+        if (t.subs) subs = t.subs.map((s) => ({ id: s.id, kind: 'sub5', chapter: t.chapter, topic: t.topic, heading: s.heading, sublabel: 'Unterfrage · ' + t.topic, illo: s.illo, question: s.question }));
+        else subs = t.subs9.map((s) => ({ id: s.id, kind: 'sub9', chapter: t.chapter, topic: t.topic, heading: s.heading, sublabel: 'Unterfrage · ' + t.topic, illo: s.illo, question: s.question }));
+        q.splice(S.idx + 1, 0, ...subs);
+      }
+      const next = S.idx + 1;
+      if (next >= q.length) this.setState({ queue: q, screen: 'done', selecting: null, dir9: null });
+      else this.setState({ queue: q, idx: next, selecting: null, dir9: null });
+    }, 470);
+  }
+
+  answerSub5(n, i) {
+    const o = this.SCALE5[i];
+    const A = { ...this.state.answers, [n.id]: { label: o.label, color: o.color } };
+    this.setState({ answers: A, selecting: { id: n.id, val: i } });
+    setTimeout(() => this.advance(), 470);
+  }
+
+  skip(n) {
+    if (!n) return;
+    const A = { ...this.state.answers, [n.id]: { label: 'Keine Angabe', color: '#d8d2c6', skipped: true } };
+    this.setState({ answers: A, selecting: { id: n.id, val: 'skip' } });
+    setTimeout(() => this.advance(), 320);
+  }
+
+  chooseDir(key) { this.setState({ dir9: key, selecting: null }); }
+  answerNeutral9(n) {
+    const A = { ...this.state.answers, [n.id]: { label: 'Weder noch', color: '#cbb8a0' } };
+    this.setState({ answers: A, selecting: { id: n.id, val: 'neutral' } });
+    setTimeout(() => this.advance(), 470);
+  }
+  answerStrength9(n, key, i) {
+    const arr = key === 'support' ? this.STR_SUP : this.STR_HIN;
+    const o = arr[i];
+    const prefix = key === 'support' ? 'unterstützt: ' : 'behindert: ';
+    const A = { ...this.state.answers, [n.id]: { label: prefix + o.label, color: o.color } };
+    this.setState({ answers: A, selecting: { id: n.id, val: key + i } });
+    setTimeout(() => this.advance(), 470);
+  }
+
+  back() {
+    const S = this.state;
+    if (S.dir9) { this.setState({ dir9: null }); return; }
+    if (S.idx > 0) {
+      const a = { ...S.answers };
+      const prev = S.queue[S.idx - 1];
+      delete a[prev.id];
+      this.setState({ idx: S.idx - 1, answers: a, selecting: null, dir9: null });
+    }
+  }
+
+  readAloud() {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    const n = this.current();
+    if (!n) return;
+    let txt = n.question + '. ';
+    if (n.kind === 'screening') txt += 'Antworten: Ja. Nein.';
+    else if (n.kind === 'sub5') txt += 'Antworten: ' + this.SCALE5.map((o) => o.label).join('. ');
+    else if (n.kind === 'sub9') {
+      if (!this.state.dir9) txt += 'Unterstützt es Sie, weder noch, oder behindert es Sie?';
+      else { const arr = this.state.dir9 === 'support' ? this.STR_SUP : this.STR_HIN; txt += 'Wie stark? ' + arr.map((o) => o.label).join('. '); }
+    }
+    if (!(n.kind === 'sub9' && this.state.dir9)) txt += ' Oder: Möchte ich nicht beantworten.';
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'de-DE'; u.rate = 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  renderVals() {
+    const S = this.state;
+    const n = this.current();
+    const ROW = "display:flex;align-items:center;gap:13px;width:100%;min-height:60px;border:2px solid #2b2724;border-radius:15px;padding:12px 16px;background:#fbfaf7;font-family:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;font-size:19px;color:#2b2724;cursor:pointer;text-align:left;line-height:1.2";
+    const BIG = "display:flex;align-items:center;gap:13px;width:100%;min-height:66px;border:2px solid #2b2724;border-radius:16px;padding:14px 16px;background:#fbfaf7;font-family:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;font-size:21px;font-weight:700;color:#2b2724;cursor:pointer;text-align:left;line-height:1.2";
+    const SEL = ";border-width:3px;background:#f3ede0;box-shadow:0 0 0 4px rgba(224,135,95,.4)";
+    const sel = (val) => S.selecting && n && S.selecting.id === n.id && S.selecting.val === val;
+
+    const answered = Object.keys(S.answers).length;
+    const total = S.queue.length;
+    const pct = total ? answered / total : 0;
+    const deg = (pct * 360).toFixed(1);
+
+    const isSub5 = !!(n && n.kind === 'sub5');
+    const isSub9 = !!(n && n.kind === 'sub9');
+    const dirObj = S.dir9 ? this.DIR.find((d) => d.key === S.dir9) : null;
+
+    const opts5 = isSub5 ? this.SCALE5.map((o, i) => ({
+      label: o.label, dot: o.color, onClick: () => this.answerSub5(n, i), style: ROW + (sel(i) ? SEL : ''),
+    })) : [];
+
+    const dirOpts = (isSub9 && !S.dir9) ? this.DIR.map((d) => ({
+      label: d.label, dot: d.color,
+      onClick: d.key === 'neutral' ? () => this.answerNeutral9(n) : () => this.chooseDir(d.key),
+      style: ROW + (sel('neutral') && d.key === 'neutral' ? SEL : ''),
+    })) : [];
+
+    const strengthOpts = (isSub9 && S.dir9) ? (S.dir9 === 'support' ? this.STR_SUP : this.STR_HIN).map((o, i) => ({
+      label: o.label, dot: o.color, onClick: () => this.answerStrength9(n, S.dir9, i), style: ROW + (sel(S.dir9 + i) ? SEL : ''),
+    })) : [];
+
+    // ----- result: chart + list -----
+    const activeChapter = S.resultSection === 'env' ? 'Umweltfaktoren' : 'Individuelle Behinderung';
+    const shortName = S.resultSection === 'env' ? 'Umwelt' : 'Individuell';
+    const rawArcs = this.buildArcs(activeChapter);
+    const chartArcs = rawArcs.map((a) => ({ d: a.d, color: a.color, onClick: a.node ? () => this.selectDetail(a.node) : () => {} }));
+    const secCount = this.TOPICS.filter((t) => t.chapter === activeChapter).reduce((acc, t) => {
+      let c = S.answers[t.screening.id] ? 1 : 0;
+      (t.subs || t.subs9 || []).forEach((s) => { if (S.answers[s.id]) c++; });
+      return acc + c;
+    }, 0);
+    const dn = S.detailNode;
+
+    const buildTree = (chapter) => this.TOPICS.filter((t) => t.chapter === chapter && S.answers[t.screening.id]).map((t) => {
+      const sa = S.answers[t.screening.id];
+      const subs = (t.subs || t.subs9 || []).map((s) => ({ s, a: S.answers[s.id] })).filter((x) => x.a).map((x) => ({ name: x.s.heading, answer: x.a.label, color: x.a.color }));
+      return { topic: t.topic, color: sa.color, screeningLabel: sa.label, subs, hasSubs: subs.length > 0 };
+    });
+    const listTree = [
+      { name: 'Individuelle Behinderung', topics: buildTree('Individuelle Behinderung') },
+      { name: 'Umweltfaktoren', topics: buildTree('Umweltfaktoren') },
+    ].filter((c) => c.topics.length);
+
+    const segTab = (on) => 'flex:1;text-align:center;border-radius:11px;padding:9px 4px;font-family:\'Atkinson Hyperlegible\',Verdana,system-ui,sans-serif;font-size:17px;font-weight:700;cursor:pointer;border:none;' + (on ? 'background:#e0875f;color:#2b2724;box-shadow:0 2px 0 rgba(0,0,0,.15)' : 'background:transparent;color:#7a736a');
+    const secPill = (on) => 'border:2px solid #2b2724;border-radius:22px;padding:7px 14px;font-family:\'Atkinson Hyperlegible\',Verdana,system-ui,sans-serif;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;' + (on ? 'background:#2b2724;color:#fbfaf7' : 'background:#fbfaf7;color:#2b2724');
+
+    return {
+      isIntro: S.screen === 'intro',
+      isQ: S.screen === 'q',
+      isDone: S.screen === 'done',
+      begin: () => this.begin(),
+      reset: () => this.reset(),
+
+      chapterText: n ? `Kapitel ${this.chapNum(n.chapter)} von 2 · ${n.chapter}` : '',
+      progressText: `${answered} von ${total} beantwortet`,
+      sublabel: n ? n.sublabel : '',
+      question: n ? n.question : '',
+      illo: n ? n.illo : '',
+      miniOuter: this.buildConic(S.queue.map((nd) => (S.answers[nd.id] ? S.answers[nd.id].color : '#e2e2e2'))),
+      miniInner: `conic-gradient(from -90deg,#e0875f 0deg ${deg}deg,#d9d4cb ${deg}deg 360deg)`,
+
+      isScreening: !!(n && n.kind === 'screening'),
+      isSub5,
+      showDir: isSub9 && !S.dir9,
+      showStrength: isSub9 && !!S.dir9,
+      strengthHeading: S.dir9 === 'support' ? 'Wie stark unterstützt es Sie?' : (S.dir9 === 'hinder' ? 'Wie stark behindert es Sie?' : ''),
+      dirLabel: dirObj ? dirObj.label : '',
+      dirColor: dirObj ? dirObj.color : '#cbb8a0',
+
+      opts5, dirOpts, strengthOpts,
+      yesClick: () => n && this.answerScreening(n, true),
+      noClick: () => n && this.answerScreening(n, false),
+      yesStyle: BIG + (sel('ja') ? SEL : ''),
+      noStyle: BIG + (sel('nein') ? SEL : ''),
+      backDir: () => this.setState({ dir9: null }),
+
+      canBack: S.screen === 'q' && (S.idx > 0 || !!S.dir9),
+      back: () => this.back(),
+      readAloud: () => this.readAloud(),
+
+      canSkip: S.screen === 'q' && !(isSub9 && !!S.dir9),
+      skip: () => n && this.skip(n),
+      skipStyle: 'align-self:center;margin-top:8px;background:none;border:none;color:#8a847a;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 12px' + (sel('skip') ? ';color:#2b2724;font-weight:700' : ''),
+
+      // result toggles
+      viewChart: () => this.viewResult('chart'),
+      viewList: () => this.viewResult('list'),
+      showChart: S.resultView === 'chart',
+      showList: S.resultView === 'list',
+      chartTabStyle: segTab(S.resultView === 'chart'),
+      listTabStyle: segTab(S.resultView === 'list'),
+      secIndiv: () => this.setResultSection('indiv'),
+      secEnv: () => this.setResultSection('env'),
+      secIndivStyle: secPill(S.resultSection === 'indiv'),
+      secEnvStyle: secPill(S.resultSection === 'env'),
+
+      // chart
+      chartArcs,
+      detailActive: !!dn,
+      noDetail: !dn,
+      centerName: dn ? dn.name : shortName,
+      centerLabel: dn ? dn.label : `${secCount} Antworten`,
+      centerColor: dn ? dn.color : '#cbb8a0',
+      centerSub: dn ? dn.sub : '',
+      readDetail: () => this.readDetail(),
+
+      // list
+      listTree,
+    };
+  }
+}
+</script>
+</body>
+</html>
