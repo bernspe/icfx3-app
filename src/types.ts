@@ -3,7 +3,7 @@ export interface SurveyNode {
   type: 'section' | 'question' | 'icf' | 'subquestion' | 'branch'
   label: string
   question?: string
-  questionType?: 'yesno' | 'single'
+  questionType?: 'yesno' | 'single' | 'e-screen'
   options?: string[]
   defaultIdx?: number
   answerOrder?: string
@@ -38,4 +38,4 @@ export type ResultView = 'chart' | 'list'
 export type Dir9 = 'support' | 'hinder' | null
 
 /** Which answer component to render */
-export type QuestionVariant = 'yesno' | 'scale5' | 'scale9' | 'custom'
+export type QuestionVariant = 'yesno' | 'scale5' | 'scale9' | 'e-screen' | 'custom'

@@ -20,7 +20,7 @@ const resolved = computed(() => resolveIcon(props.icon))
     <Icon
       v-else-if="resolved?.type === 'iconify'"
       :icon="(resolved as any).name"
-      style="font-size:80px; color:var(--color-ink3)"
+      style="font-size:clamp(40px, 10dvh, 80px); color:var(--color-ink3)"
     />
     <!-- Inline SVG -->
     <!-- eslint-disable-next-line vue/no-v-html -->
@@ -34,7 +34,8 @@ const resolved = computed(() => resolveIcon(props.icon))
 
 <style scoped>
 .illus-box {
-  height: 172px;
+  height: clamp(72px, 18dvh, 172px);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +44,7 @@ const resolved = computed(() => resolveIcon(props.icon))
   background: var(--color-card);
 }
 .illus-box img {
-  max-height: 172px;
+  max-height: 100%;
   max-width: 100%;
   object-fit: contain;
 }

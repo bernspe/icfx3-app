@@ -1,6 +1,6 @@
 import { ref, computed, watch } from 'vue'
 import { severityColor } from '@icfx3/utils/colors'
-import { fetchIconSuggestions, resolveNodeIcons } from './useIcon'
+import { fetchIconSuggestions, resolveNodeIcons, resolveIcon } from './useIcon'
 import defaultData from '@data/original.json'
 import type {
   SurveyNode, SurveySection, SurveyData,
@@ -122,12 +122,51 @@ function isAuffaellig(node: SurveyNode, selectedIdx: number): boolean {
   return selectedIdx !== (node.defaultIdx ?? 0)
 }
 
+/** queue.value holds its own node object references (captured by buildQueue()
+ *  before async icon suggestions resolve) — reassigning sections.value never
+ *  reaches them. Patch matching queue nodes (and their not-yet-spliced
+ *  children) in place so newly resolved icons actually reach the question screen. */
+function patchQueueIcons(resolvedSections: SurveyNode[]) {
+  const iconById = new Map<string, string>()
+  function collect(nodes: SurveyNode[]) {
+    for (const n of nodes) {
+      if (n.icon) iconById.set(n.id, n.icon)
+      if (n.children) collect(n.children)
+    }
+  }
+  collect(resolvedSections)
+
+  function apply(nodes: SurveyNode[]) {
+    for (const n of nodes) {
+      if (!n.icon) {
+        const icon = iconById.get(n.id)
+        if (icon) n.icon = icon
+      }
+      if (n.children) apply(n.children)
+    }
+  }
+  apply(queue.value)
+}
+
+/** Fetch missing icons for baseNodes and re-annotate sections + queue when done.
+ *  Safe to call on every load (fresh or restored) — fetchIconSuggestions()
+ *  only ever asks the server for nodes still missing an icon. */
+function refreshIconSuggestions(baseNodes: SurveySection[]) {
+  fetchIconSuggestions(baseNodes).then(() => {
+    const resolved = baseNodes.map(s => resolveNodeIcons(s as any) as SurveySection)
+    sections.value = resolved
+    patchQueueIcons(resolved)
+  })
+}
+
 // ── Load ───────────────────────────────────────────────────────────────────
 
 async function loadQuestionnaire(nameOrUrl?: string): Promise<void> {
   // Restore from localStorage; pass expected variant so mismatches are rejected
   if (loadSaved(nameOrUrl ?? '')) {
     watchAutoSave()
+    // Retry icons still missing from a previous (e.g. offline) session
+    refreshIconSuggestions(sections.value)
     return
   }
 
@@ -138,12 +177,18 @@ async function loadQuestionnaire(nameOrUrl?: string): Promise<void> {
     const url = nameOrUrl.startsWith('http')
       ? nameOrUrl
       : `${base}/php/get_variant.php?name=${encodeURIComponent(nameOrUrl)}`
-    const res = await fetch(url)
+    const ac = new AbortController()
+    const t = setTimeout(() => ac.abort(), 10000)
+    const res = await fetch(url, { signal: ac.signal })
+    clearTimeout(t)
     if (!res.ok) throw new Error(`Fragebogen nicht gefunden (HTTP ${res.status})`)
     data = await res.json()
   } else {
     try {
-      const res = await fetch(`${base}/php/get_original.php`)
+      const ac = new AbortController()
+      const t = setTimeout(() => ac.abort(), 5000)
+      const res = await fetch(`${base}/php/get_original.php`, { signal: ac.signal })
+      clearTimeout(t)
       if (!res.ok) throw new Error()
       data = await res.json()
     } catch {
@@ -154,7 +199,8 @@ async function loadQuestionnaire(nameOrUrl?: string): Promise<void> {
 
   const variantData = Object.values(data.variants)[0]
   const rawNodes = (variantData.nodes as SurveyNode[]).map(n => normalizeNode(n) as SurveySection)
-  await fetchIconSuggestions(rawNodes)
+
+  // Apply static icon overrides immediately — app is usable right away
   sections.value   = rawNodes.map(s => resolveNodeIcons(s as any) as SurveySection)
   queue.value      = buildQueue(sections.value)
   answers.value    = {}
@@ -164,6 +210,15 @@ async function loadQuestionnaire(nameOrUrl?: string): Promise<void> {
   dir9.value       = null
   detailNode.value = null
   watchAutoSave()
+
+  // Preload images for the first few questions
+  queue.value.slice(0, 5).forEach(node => {
+    const r = resolveIcon(node.icon)
+    if (r?.type === 'icf' || r?.type === 'url') new Image().src = r.url
+  })
+
+  // LLM icon suggestions in background — re-annotate sections when done
+  refreshIconSuggestions(rawNodes)
 }
 
 let _watcherActive = false
@@ -199,7 +254,10 @@ function answer(nodeId: string, selectedIdx: number) {
       const kids = node.children.filter(
         c => c.type === 'icf' || c.type === 'subquestion'
       )
-      if (kids.length) {
+      // Already spliced in (e.g. re-answering after a back()) → don't duplicate
+      const alreadyQueued = kids.length > 0 &&
+        kids.every((k, i) => queue.value[idx.value + 1 + i]?.id === k.id)
+      if (kids.length && !alreadyQueued) {
         kids.forEach(k => sectionIdxOf.set(k.id, sectionIdxOf.get(nodeId) ?? 0))
         queue.value.splice(idx.value + 1, 0, ...kids)
       }
@@ -243,11 +301,8 @@ function back() {
   if (idx.value === 0) return
 
   idx.value--
-  const prev = queue.value[idx.value]
-  delete answers.value[prev.id]
-
-  // If we backed into an ICF item that was spliced in, idx is already correct;
-  // the item stays in queue (user might re-answer the parent question).
+  // Keep the previous answer intact so the Answer screen can show it as
+  // selected; re-answering (answer()/skip()) overwrites it anyway.
 }
 
 function updateAnswer(nodeId: string, selectedIdx: number) {
@@ -280,6 +335,40 @@ function restart() {
   dir9.value       = null
   detailNode.value = null
   screen.value     = 'intro'
+}
+
+function peekResult() { screen.value = 'done' }
+
+function jumpToNode(targetId: string) {
+  // Find target in sections: section → question → optional child
+  let parentNode: SurveyNode | null = null
+  let found = false
+  outer: for (const sec of sections.value) {
+    for (const q of sec.children ?? []) {
+      if (q.id === targetId) { found = true; break outer }
+      if ((q.children ?? []).some(c => c.id === targetId)) { parentNode = q; found = true; break outer }
+    }
+  }
+  if (!found) return
+
+  const queueIdx = queue.value.findIndex(n => n.id === (parentNode?.id ?? targetId))
+  if (queueIdx < 0) return
+
+  if (parentNode) {
+    // Pre-answer parent as auffällig to expand children into queue
+    const bad = (parentNode.defaultIdx ?? 0) === 0 ? 1 : 0
+    answers.value[parentNode.id] = {
+      selectedIdx: bad,
+      label: answerLabel(parentNode, bad),
+      color: answerColor(parentNode, bad),
+    }
+    const kids = (parentNode.children ?? []).filter(c => c.type === 'icf' || c.type === 'subquestion')
+    kids.forEach(k => sectionIdxOf.set(k.id, sectionIdxOf.get(parentNode!.id) ?? 0))
+    queue.value.splice(queueIdx + 1, 0, ...kids)
+  }
+
+  idx.value = queue.value.findIndex(n => n.id === targetId)
+  screen.value = 'q'
 }
 
 // ── Computed ───────────────────────────────────────────────────────────────
@@ -315,6 +404,7 @@ const questionVariant = computed((): QuestionVariant => {
   const node = currentNode.value
   if (!node) return 'custom'
   if (node.questionType === 'yesno') return 'yesno'
+  if (node.questionType === 'e-screen') return 'e-screen'
   const chapter = icfChapter(node)
   if (chapter === 'e' && (node.options?.length ?? 0) === 9) return 'scale9'
   if ((node.options?.length ?? 0) === 5) return 'scale5'
@@ -350,6 +440,8 @@ export function useSurvey() {
     skip,
     back,
     restart,
+    peekResult,
+    jumpToNode,
     updateAnswer,
     clearSavedState,
   }

@@ -1,22 +1,38 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import StatusBar     from './StatusBar.vue'
 import IllustrationBox from './IllustrationBox.vue'
 import AnswerYesNo   from './AnswerYesNo.vue'
 import AnswerScale5  from './AnswerScale5.vue'
 import AnswerScale9  from './AnswerScale9.vue'
 import AnswerCustomScale from './AnswerCustomScale.vue'
+import AnswerEScreen    from './AnswerEScreen.vue'
 import SkipButton    from './SkipButton.vue'
 import { useSurvey } from '../composables/useSurvey'
 import type { Dir9 } from '../types'
 
 const {
   currentNode, currentSection, sectionsAnnotated, currentSectionIdx,
-  progress, questionVariant, dir9, selecting, idx,
+  progress, questionVariant, dir9, selecting, idx, answers,
   answer, skip, back,
 } = useSurvey()
 
 const canGoBack = computed(() => dir9.value !== null || idx.value > 0)
+
+const currentAnswer = computed(() => {
+  const node = currentNode.value
+  return node ? answers.value[node.id] ?? null : null
+})
+
+// Beim Zurücknavigieren in eine 9-stufige Frage direkt den passenden
+// Schritt-2-Zweig zeigen, statt wieder bei "Richtung wählen" zu starten.
+watch(currentNode, (node) => {
+  if (!node || questionVariant.value !== 'scale9') return
+  const ans = answers.value[node.id]
+  if (!ans || ans.skipped) return
+  if (ans.selectedIdx <= 3)      dir9.value = 'hinder'
+  else if (ans.selectedIdx >= 5) dir9.value = 'support'
+}, { immediate: true })
 
 const speakText = computed(() => currentNode.value?.question || currentNode.value?.label || '')
 
@@ -75,11 +91,20 @@ function handleSetDir9(d: Dir9)     { dir9.value = d                    }
       </div>
 
       <div class="q-answers">
-        <AnswerYesNo
-          v-if="questionVariant === 'yesno'"
+        <AnswerEScreen
+          v-if="questionVariant === 'e-screen'"
           :key="currentNode.id"
           :node="currentNode"
           :selecting="selecting"
+          :answer="currentAnswer"
+          @answer="handleAnswer"
+        />
+        <AnswerYesNo
+          v-else-if="questionVariant === 'yesno'"
+          :key="currentNode.id"
+          :node="currentNode"
+          :selecting="selecting"
+          :answer="currentAnswer"
           @answer="handleAnswer"
         />
         <AnswerScale5
@@ -87,6 +112,7 @@ function handleSetDir9(d: Dir9)     { dir9.value = d                    }
           :key="currentNode.id"
           :node="currentNode"
           :selecting="selecting"
+          :answer="currentAnswer"
           @answer="handleAnswer"
         />
         <AnswerScale9
@@ -95,6 +121,7 @@ function handleSetDir9(d: Dir9)     { dir9.value = d                    }
           :node="currentNode"
           :dir9="dir9"
           :selecting="selecting"
+          :answer="currentAnswer"
           @answer="handleAnswer"
           @set-dir9="handleSetDir9"
         />
@@ -103,6 +130,7 @@ function handleSetDir9(d: Dir9)     { dir9.value = d                    }
           :key="currentNode.id"
           :node="currentNode"
           :selecting="selecting"
+          :answer="currentAnswer"
           @answer="handleAnswer"
         />
 
@@ -113,8 +141,12 @@ function handleSetDir9(d: Dir9)     { dir9.value = d                    }
 </template>
 
 <style scoped>
-.q-screen { display:flex; flex-direction:column; flex:1; }
-.q-body   { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:16px; }
+.q-screen { display:flex; flex-direction:column; flex:1; min-height:0; }
+.q-body   {
+  flex:1; min-height:0; overflow-y:auto;
+  padding: clamp(8px, 2dvh, 16px) 16px;
+  display:flex; flex-direction:column; gap: clamp(6px, 1.5dvh, 16px);
+}
 .q-text-wrap { display:flex; flex-direction:column; gap:4px; }
 .q-sublabel  { font-size:14px; color:var(--color-ink4); }
 .q-text      { font-size:24px; font-weight:700; line-height:1.25; text-wrap:pretty; }

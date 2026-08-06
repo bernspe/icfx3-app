@@ -12,16 +12,22 @@ import { useSurvey }  from './composables/useSurvey'
 const params  = new URLSearchParams(location.search)
 const devTest = params.get('test')
 
-const { screen, loadQuestionnaire, start } = useSurvey()
+const { screen, loadQuestionnaire, start, jumpToNode } = useSurvey()
 const loadError = ref('')
+const loading   = ref(false)
 
 onMounted(async () => {
   console.log(`Alltagsradar v${version}`)
   if (devTest) return
+  loading.value = true
   try {
     await loadQuestionnaire(params.get('name') ?? undefined)
+    const jumpId = params.get('id')
+    if (jumpId) jumpToNode(jumpId)
   } catch (e: any) {
     loadError.value = e?.message ?? 'Fragebogen konnte nicht geladen werden.'
+  } finally {
+    loading.value = false
   }
 })
 </script>
@@ -29,7 +35,7 @@ onMounted(async () => {
 <template>
   <!-- Dev tests render full-width outside app-frame -->
   <DevTestSunburst v-if="devTest === 'sunburst'" />
-  <div v-else class="app-frame">
+  <div v-else class="app-frame" :class="{ 'app-frame--locked': screen === 'q' }">
     <DevTestScale9  v-if="devTest === 'scale9'" />
     <DevTestResult  v-else-if="devTest === 'result'" />
     <template v-else>
@@ -37,7 +43,7 @@ onMounted(async () => {
         <p>{{ loadError }}</p>
         <button @click="loadError = ''; loadQuestionnaire()">Nochmal versuchen</button>
       </div>
-      <IntroScreen    v-else-if="screen === 'intro'" @start="start" />
+      <IntroScreen    v-else-if="screen === 'intro'" :loading="loading" @start="start" />
       <QuestionScreen v-else-if="screen === 'q'" />
       <ResultScreen   v-else />
     </template>
@@ -50,6 +56,12 @@ onMounted(async () => {
   min-height:100dvh;
   display:flex; flex-direction:column;
   background:var(--color-bg);
+}
+/* Während Fragen: Bildschirm füllt Viewport exakt, kein Seiten-Scroll —
+   nur der Ergebnis-Screen darf natürlich wachsen und scrollen. */
+.app-frame--locked {
+  height:100dvh;
+  overflow:hidden;
 }
 .load-error {
   flex:1; display:flex; flex-direction:column;

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { SurveyNode, Dir9 } from '../types'
+import type { SurveyNode, Dir9, Answer } from '../types'
 
 const props = defineProps<{
   node: SurveyNode
   dir9: Dir9
   selecting: { id: string; val: number } | null
+  answer?: Answer | null
 }>()
 
 const emit = defineEmits<{
@@ -39,7 +40,8 @@ const dirLabel = { support: 'Es unterstützt mich', hinder: 'Es behindert mich' 
 const dirColor = { support: '#16a34a', hinder: '#ef4444' }
 
 function isSelected(i: number) {
-  return props.selecting?.id === props.node.id && props.selecting.val === i
+  if (props.selecting?.id === props.node.id) return props.selecting.val === i
+  return !props.answer?.skipped && props.answer?.selectedIdx === i
 }
 </script>
 

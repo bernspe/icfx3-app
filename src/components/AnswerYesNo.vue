@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { SurveyNode } from '../types'
+import type { SurveyNode, Answer } from '../types'
 
 const props = defineProps<{
   node: SurveyNode
   selecting: { id: string; val: number } | null
+  answer?: Answer | null
 }>()
 
 const emit = defineEmits<{ answer: [idx: number] }>()
@@ -30,7 +31,8 @@ const buttons = props.node.answerOrder === 'gut-schlecht'
   : [schlecht, gut]
 
 function isSelected(val: number) {
-  return props.selecting?.id === props.node.id && props.selecting.val === val
+  if (props.selecting?.id === props.node.id) return props.selecting.val === val
+  return !props.answer?.skipped && props.answer?.selectedIdx === val
 }
 </script>
 

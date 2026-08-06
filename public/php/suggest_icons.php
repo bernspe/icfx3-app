@@ -1,6 +1,6 @@
 <?php
 // suggest_icons.php
-// POST { nodes: [{ id, label, question?, icfCode? }] }
+// POST { nodes: [{ id, label, question? }] }
 // Returns { [nodeId]: "iconify:name" }
 // Caches results in cache/icon-cache.json — LLM only called for unknown nodes
 
@@ -44,6 +44,8 @@ if (!empty($uncached)) {
         $_ENV['LLM_API_KEY'] ?? '',
         $_ENV['LLM_MODEL']   ?? '',
     );
+    // Only cache icons that actually exist in Iconify
+    $suggested = validateIcons($suggested);
     foreach ($suggested as $id => $icon) {
         if (is_string($id) && is_string($icon) && $id !== '') {
             $cache[$id] = $icon;
@@ -72,25 +74,44 @@ echo json_encode($result, JSON_UNESCAPED_UNICODE);
 function callLlm(array $nodes, string $baseUrl, string $apiKey, string $model): array
 {
     $lines = array_map(fn($n) =>
-        sprintf('{"id":"%s","label":"%s"%s%s}',
-            addslashes($n['id']    ?? ''),
-            addslashes($n['label'] ?? ''),
+        sprintf('{"id":"%s","label":"%s"%s}',
+            addslashes($n['id']      ?? ''),
+            addslashes($n['label']   ?? ''),
             isset($n['question']) && $n['question'] !== '' ? ',"question":"' . addslashes($n['question']) . '"' : '',
-            isset($n['icfCode'])  && $n['icfCode']  !== '' ? ',"icfCode":"'  . addslashes($n['icfCode'])  . '"' : ''
         ),
         $nodes
     );
 
     $systemPrompt = <<<'PROMPT'
-You are an icon suggestion assistant for an ICF (International Classification of Functioning) health survey app.
-Given a list of question nodes (id, label, optional question text, optional ICF code), return the most semantically fitting Iconify icon for each.
+You are an icon suggestion assistant for a health and daily-life survey app.
+Given a list of survey question nodes (id, label, optional question text), suggest the most semantically fitting Iconify icon for each.
 
 Rules:
-- Prefer the "mdi" set (Material Design Icons) — it is the most comprehensive (~7000 icons).
-- You may also use: healthicons, streamline-freehand, fluent-emoji-high-contrast, lucide, ri, mingcute, medical-icon.
-- Return ONLY a valid JSON object: { "nodeId": "set:icon-name", ... }
-- No markdown fences, no explanation — raw JSON only.
-- Choose icons that clearly represent the topic even without a label.
+- Use ONLY lowercase letters and hyphens in icon names — no underscores, no camelCase.
+- Prefer SHORT, SIMPLE names. Icons with 1–3 hyphenated words exist far more reliably than long compounds.
+- Prefer the "mdi" set (Material Design Icons). Also allowed: lucide, ri, mingcute, healthicons, medical-icon.
+- When uncertain, choose a safe generic icon (mdi:help-circle) rather than inventing a specific name.
+- Return ONLY a valid JSON object: { "nodeId": "set:icon-name", ... } — no markdown, no explanation.
+
+Proven mdi examples for health and daily-life topics (use as reference):
+walking / mobility      → mdi:walk
+sleep / rest            → mdi:sleep
+pain / discomfort       → mdi:emoticon-sad-outline
+vision / eyes           → mdi:eye
+hearing                 → mdi:ear-hearing
+hand / grip             → mdi:hand
+memory / cognition      → mdi:brain
+fatigue / energy        → mdi:battery-low
+social / participation  → mdi:account-group
+work / employment       → mdi:briefcase
+communication / speech  → mdi:chat
+self-care / hygiene     → mdi:shower-head
+mood / emotions         → mdi:emoticon-outline
+cardiovascular          → mdi:heart-pulse
+nutrition / eating      → mdi:food-apple
+sport / exercise        → mdi:run
+wheelchair / aids       → mdi:wheelchair-accessibility
+mental health           → mdi:head-heart
 PROMPT;
 
     $userMsg = "Suggest icons for these nodes:\n[\n" . implode(",\n", $lines) . "\n]";
@@ -128,6 +149,44 @@ PROMPT;
 
     $parsed = json_decode(substr($cleaned, $start, $end - $start + 1), true);
     return is_array($parsed) ? $parsed : [];
+}
+
+/**
+ * Validates suggested icons against the Iconify API.
+ * Removes any icon names that don't exist in their set.
+ * Falls back to including all icons if the API is unreachable.
+ */
+function validateIcons(array $suggested): array
+{
+    $byPrefix = [];
+    foreach ($suggested as $nodeId => $iconRef) {
+        $parts = explode(':', $iconRef, 2);
+        if (count($parts) !== 2 || !$parts[0] || !$parts[1]) continue;
+        [$prefix, $name] = $parts;
+        $byPrefix[$prefix][] = ['nodeId' => $nodeId, 'name' => $name];
+    }
+
+    $valid = [];
+    foreach ($byPrefix as $prefix => $icons) {
+        $names    = implode(',', array_column($icons, 'name'));
+        $url      = "https://api.iconify.design/{$prefix}.json?icons=" . rawurlencode($names);
+        $response = @file_get_contents($url, false, stream_context_create([
+            'http' => ['timeout' => 5, 'ignore_errors' => true],
+        ]));
+        if ($response === false) {
+            // API unreachable — include all rather than silently dropping valid icons
+            foreach ($icons as $icon) $valid[$icon['nodeId']] = "{$prefix}:{$icon['name']}";
+            continue;
+        }
+        $data     = json_decode($response, true);
+        $notFound = array_flip($data['not_found'] ?? []);
+        foreach ($icons as $icon) {
+            if (!isset($notFound[$icon['name']])) {
+                $valid[$icon['nodeId']] = "{$prefix}:{$icon['name']}";
+            }
+        }
+    }
+    return $valid;
 }
 
 function loadEnv(string $path): void

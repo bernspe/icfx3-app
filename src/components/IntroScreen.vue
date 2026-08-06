@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useSurvey } from '../composables/useSurvey'
 
+const props = defineProps<{ loading?: boolean }>()
 const emit = defineEmits<{ start: [] }>()
 const { clearSavedState } = useSurvey()
 
@@ -25,8 +26,28 @@ function tick() {
   rafId = requestAnimationFrame(tick)
 }
 
+// ── Phasiertes Lade-Feedback ────────────────────────────────────────────────
+const loadPhase = ref(0)  // 0 = bereit, 1 = kurz laden, 2 = lange laden
+let phaseTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(() => props.loading, (val) => {
+  clearTimeout(phaseTimer)
+  if (val) {
+    loadPhase.value = 1
+    phaseTimer = setTimeout(() => { loadPhase.value = 2 }, 2500)
+  } else {
+    loadPhase.value = 0
+  }
+}, { immediate: true })
+
+const loadHint = [
+  '',
+  'Fragebogen wird geladen …',
+  'Das dauert etwas länger – bitte warten …',
+]
+
 onMounted(()  => { startTime = Date.now(); rafId = requestAnimationFrame(tick) })
-onUnmounted(() => cancelAnimationFrame(rafId))
+onUnmounted(() => { cancelAnimationFrame(rafId); clearTimeout(phaseTimer) })
 
 const positions = Array.from({ length: N }, (_, i) => {
   const a = (i * 30 - 90) * Math.PI / 180
@@ -58,8 +79,14 @@ const positions = Array.from({ length: N }, (_, i) => {
       und was Sie unterstützt. Es gibt keine richtigen oder falschen Antworten.
     </p>
 
-    <button class="start-btn" @click="$emit('start')">Los geht's →</button>
-    <button class="clear-btn" @click="clearAndStart">Neu starten (Antworten löschen)</button>
+    <button class="start-btn" :disabled="loading || undefined" @click="$emit('start')">
+      Los geht's →
+    </button>
+
+    <p v-if="loadPhase > 0" class="load-hint" aria-live="polite">
+      {{ loadHint[loadPhase] }}
+    </p>
+    <button v-else class="clear-btn" @click="clearAndStart">Neu starten (Antworten löschen)</button>
   </div>
 </template>
 
@@ -124,6 +151,20 @@ const positions = Array.from({ length: N }, (_, i) => {
   border:3px solid var(--color-ink); border-radius:18px;
   font-family:inherit; font-size:23px; font-weight:700; cursor:pointer;
   box-shadow:0 4px 0 rgba(0,0,0,.18);
+  transition: opacity .2s;
+}
+.start-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.load-hint {
+  font-size:14px; color:var(--color-ink4); text-align:center; margin:0;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: .45; }
+  50%       { opacity: 1; }
 }
 .clear-btn {
   background:none; border:none; cursor:pointer;
